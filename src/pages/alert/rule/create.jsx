@@ -163,6 +163,7 @@ export const AlertRule = ({ type }) => {
         VictoriaLogs: 7,
         ClickHouse: 8,
         SkyWalking: 9,
+        InSQL: 10,
     };
     const datasourceCardMap = {
         0: "Prometheus",
@@ -175,6 +176,7 @@ export const AlertRule = ({ type }) => {
         7: "VictoriaLogs",
         8: "ClickHouse",
         9: "SkyWalking",
+        10: "InSQL",
     }
 
     useEffect(() => {
@@ -613,6 +615,10 @@ export const AlertRule = ({ type }) => {
         {
             imgSrc: SkyWalkingImg,
             text: 'SkyWalking',
+        },
+        {
+            imgSrc: CKImg,
+            text: 'InSQL',
         }
     ];
 
@@ -1091,6 +1097,54 @@ export const AlertRule = ({ type }) => {
                             />
                         </MyFormItem>
                     </div>
+
+                    {selectedType === 10 &&
+                        <>
+                            <span>InSQL 规则配置（只读采集）</span>
+                            <div className="rule-config-container">
+                                <MyFormItemGroup prefix={['insqlConfig']}>
+                                    <MyFormItem name="tagName" label="测点 Tag" rules={[{required: true, message: '请输入测点 Tag'}]}>
+                                        <Input placeholder="例如：SysCritErrCnt" />
+                                    </MyFormItem>
+                                    <MyFormItem name="pollInterval" label="采集周期（秒）" initialValue={10}>
+                                        <InputNumber min={1} placeholder="10" />
+                                    </MyFormItem>
+                                    <MyFormItem name="debounceCount" label="防抖次数" initialValue={1} tooltip="连续 N 次越限才触发告警，过滤瞬时毛刺">
+                                        <InputNumber min={1} placeholder="1" />
+                                    </MyFormItem>
+                                    <MyFormItem label={<><span style={{ marginInlineEnd: '4px', color: '#ff4d4f', fontSize: '14px', fontFamily: 'SimSun,sans-serif'}}>*</span>阈值条件</>}>
+                                        <Form.List name="rules">
+                                            {(fields, {add, remove}) => (
+                                                <>
+                                                    {fields.map(({key, name, ...restField}) => (
+                                                        <div className="rule-item" key={key} style={{gap: '10px'}}>
+                                                            <MyFormItem {...restField} name={[name, 'severity']} rules={[{required: true}]} style={{width: '20%'}}>
+                                                                <Select placeholder="P2">
+                                                                    <Option value="P0">P0</Option>
+                                                                    <Option value="P1">P1</Option>
+                                                                    <Option value="P2">P2</Option>
+                                                                </Select>
+                                                            </MyFormItem>
+                                                            <MyFormItem {...restField} name={[name, 'expr']} rules={[{required: true, message: '请输入阈值条件'}]} style={{width: '100%'}}>
+                                                                <Input placeholder="例如：> 2500" />
+                                                            </MyFormItem>
+                                                            <MyFormItem {...restField} name={[name, 'forDuration']} rules={[{required: true}]}>
+                                                                <InputNumber addonBefore="持续" addonAfter="秒" min={0} placeholder="60" />
+                                                            </MyFormItem>
+                                                            <Button onClick={() => remove(name)}>-</Button>
+                                                        </div>
+                                                    ))}
+                                                    <div style={{marginTop: '8px'}}>
+                                                        <Button icon={<PlusOutlined/>} type="dashed" block onClick={() => add({severity: 'P2', expr: '', forDuration: 60})}>添加阈值条件</Button>
+                                                    </div>
+                                                </>
+                                            )}
+                                        </Form.List>
+                                    </MyFormItem>
+                                </MyFormItemGroup>
+                            </div>
+                        </>
+                    }
 
                     {selectedType === 0 &&
                         <>

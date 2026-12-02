@@ -91,6 +91,12 @@ const datasourceTypes = [
         icon: <DatabaseOutlined />,
         description: "高性能列式存储数据库",
     },
+    {
+        value: "InSQL",
+        label: "InSQL Historian",
+        icon: <DatabaseOutlined />,
+        description: "AVEVA InSQL 工业时序历史库（只读）",
+    },
 ]
 
 export const CreateDatasourceModal = ({ visible, onClose, selectedRow, type, handleList }) => {
@@ -157,6 +163,15 @@ export const CreateDatasourceModal = ({ visible, onClose, selectedRow, type, han
                     timeout: selectedRow.clickhouseConfig?.Timeout || 10,
                     tls: selectedRow.clickhouseConfig?.tls ?? selectedRow.clickhouseConfig?.TLS ?? false,
                 },
+                insqlConfig: {
+                    addr: selectedRow.insqlConfig?.addr || '',
+                    database: selectedRow.insqlConfig?.database || 'Runtime',
+                    user: selectedRow.insqlConfig?.user || '',
+                    password: selectedRow.insqlConfig?.password || '',
+                    tagName: selectedRow.insqlConfig?.tagName || '',
+                    pollInterval: Number(selectedRow.insqlConfig?.pollInterval || 10),
+                    timeout: Number(selectedRow.insqlConfig?.timeout || 30),
+                },
                 enabled: selectedRow.enabled
             })
 
@@ -211,6 +226,15 @@ export const CreateDatasourceModal = ({ visible, onClose, selectedRow, type, han
                 addr: values?.clickhouseConfig?.addr,
                 timeout: Number(values?.clickhouseConfig?.timeout),
                 tls: Boolean(values?.clickhouseConfig?.tls),
+            },
+            insqlConfig: {
+                addr: values?.insqlConfig?.addr,
+                database: values?.insqlConfig?.database,
+                user: values?.insqlConfig?.user,
+                password: values?.insqlConfig?.password,
+                tagName: values?.insqlConfig?.tagName,
+                pollInterval: Number(values?.insqlConfig?.pollInterval),
+                timeout: Number(values?.insqlConfig?.timeout),
             },
             http: {
                 url: values?.http?.url,
@@ -281,6 +305,15 @@ export const CreateDatasourceModal = ({ visible, onClose, selectedRow, type, han
                     addr: values?.clickhouseConfig?.addr,
                     timeout: Number(values?.clickhouseConfig?.timeout),
                     tls: Boolean(values?.clickhouseConfig?.tls),
+                },
+                insqlConfig: {
+                    addr: values?.insqlConfig?.addr || '',
+                    database: values?.insqlConfig?.database || 'Runtime',
+                    user: values?.insqlConfig?.user || '',
+                    password: values?.insqlConfig?.password || '',
+                    tagName: values?.insqlConfig?.tagName || '',
+                    pollInterval: Number(values?.insqlConfig?.pollInterval || 10),
+                    timeout: Number(values?.insqlConfig?.timeout || 30),
                 },
                 http: {
                     url: values?.http?.url,
@@ -763,6 +796,97 @@ export const CreateDatasourceModal = ({ visible, onClose, selectedRow, type, han
                             <VSCodeEditor height={"500px"} language={"Yaml"}/>
                         </MyFormItem>
                     </div>
+                )}
+
+                {selectedType === "InSQL" && (
+                    <MyFormItemGroup prefix={["insqlConfig"]}>
+                        <Divider orientation="left">InSQL</Divider>
+                        <MyFormItem
+                            name="addr"
+                            label="Addr"
+                            rules={[
+                                {
+                                    required: true,
+                                },
+                            ]}
+                        >
+                            <Input placeholder="10.44.19.10:1433"/>
+                        </MyFormItem>
+
+                        <MyFormItem
+                            name="database"
+                            label="Database"
+                            rules={[
+                                {
+                                    required: true,
+                                },
+                            ]}
+                        >
+                            <Input placeholder="Runtime"/>
+                        </MyFormItem>
+
+                        <MyFormItem
+                            name="user"
+                            label="User"
+                            rules={[
+                                {
+                                    required: true,
+                                },
+                            ]}
+                        >
+                            <Input />
+                        </MyFormItem>
+
+                        <MyFormItem
+                            name="password"
+                            label="Password"
+                            rules={[
+                                {
+                                    required: true,
+                                },
+                            ]}
+                        >
+                            <Input.Password />
+                        </MyFormItem>
+
+                        <MyFormItem
+                            name="tagName"
+                            label="TagName"
+                            rules={[
+                                {
+                                    required: true,
+                                },
+                            ]}
+                        >
+                            <Input placeholder="SysCritErrCnt"/>
+                        </MyFormItem>
+
+                        <MyFormItem
+                            name="pollInterval"
+                            label="PollInterval"
+                            initialValue={10}
+                            rules={[
+                                {
+                                    required: true,
+                                },
+                            ]}
+                        >
+                            <Input type={"number"} style={{ width: "100%" }} addonAfter={<span>秒</span>} placeholder="10" min={1} />
+                        </MyFormItem>
+
+                        <MyFormItem
+                            name="timeout"
+                            label="Timeout"
+                            initialValue={30}
+                            rules={[
+                                {
+                                    required: true,
+                                },
+                            ]}
+                        >
+                            <Input type={"number"} style={{ width: "100%" }} addonAfter={<span>秒</span>} placeholder="30" min={1} />
+                        </MyFormItem>
+                    </MyFormItemGroup>
                 )}
 
                 <Divider orientation="left">Other</Divider>

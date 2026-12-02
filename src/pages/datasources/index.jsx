@@ -94,6 +94,9 @@ export const Datasources = () => {
                         {text === "ClickHouse" && (
                             <CkImg style={{height: "25px", width: "25px"}}/>
                         )}
+                        {text === "InSQL" && (
+                            <CkImg style={{height: "25px", width: "25px"}}/>
+                        )}
                         <div style={{marginLeft: "5px", marginTop: '3px', fontSize: '12px'}}>{text}</div>
                     </div>
                 )
